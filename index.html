@@ -5916,10 +5916,10 @@ ACT.tbPrint=()=>{const r=tbDraft().result;if(!r)return;let host=$('#printHost');
 /* --- 한글(HWPX) 파일: 첨부 양식(학급별 작은 표 + 교과전담 시간표) --- */
 function tbHwpx(r){const P=tbDraft();const tx=s=>xe(String(s));
   const para=(t,pr,cr)=>t?`<hp:p id="2147483648" paraPrIDRef="${pr}" styleIDRef="0" pageBreak="0" columnBreak="0" merged="0"><hp:run charPrIDRef="${cr}"><hp:t>${tx(t)}</hp:t></hp:run></hp:p>`:`<hp:p id="2147483648" paraPrIDRef="${pr}" styleIDRef="0" pageBreak="0" columnBreak="0" merged="0"><hp:run charPrIDRef="${cr}"/></hp:p>`;
-  const tbl=(W,rows)=>{const TW=W.reduce((a,b)=>a+b,0);let xml='';let TH=0;rows.forEach((row,ri)=>{let c=0;xml+='<hp:tr>'+row.cells.map(cell=>{const cs=cell.cs||1;const w=W.slice(c,c+cs).reduce((a,b)=>a+b,0);const out=`<hp:tc name="" header="0" hasMargin="1" protect="0" editable="0" dirty="0" borderFillIDRef="${cell.bf||65}"><hp:subList id="" textDirection="HORIZONTAL" lineWrap="BREAK" vertAlign="CENTER" linkListIDRef="0" linkListNextIDRef="0" textWidth="0" textHeight="0" hasTextRef="0" hasNumRef="0">${para(cell.t||'',22,cell.b?76:75)}</hp:subList><hp:cellAddr colAddr="${c}" rowAddr="${ri}"/><hp:cellSpan colSpan="${cs}" rowSpan="1"/><hp:cellSz width="${w}" height="${row.h}"/><hp:cellMargin left="60" right="60" top="20" bottom="20"/></hp:tc>`;c+=cs;return out}).join('')+'</hp:tr>';TH+=row.h});
+  const tbl=(W,rows)=>{const TW=W.reduce((a,b)=>a+b,0);let xml='';let TH=0;rows.forEach((row,ri)=>{let c=0;xml+='<hp:tr>'+row.cells.map(cell=>{const cs=cell.cs||1;const w=W.slice(c,c+cs).reduce((a,b)=>a+b,0);const out=`<hp:tc name="" header="0" hasMargin="1" protect="0" editable="0" dirty="0" borderFillIDRef="${cell.bf||65}"><hp:subList id="" textDirection="HORIZONTAL" lineWrap="SQUEEZE" vertAlign="CENTER" linkListIDRef="0" linkListNextIDRef="0" textWidth="0" textHeight="0" hasTextRef="0" hasNumRef="0">${para(cell.t||'',22,cell.b?76:75)}</hp:subList><hp:cellAddr colAddr="${c}" rowAddr="${ri}"/><hp:cellSpan colSpan="${cs}" rowSpan="1"/><hp:cellSz width="${w}" height="${row.h}"/><hp:cellMargin left="40" right="40" top="20" bottom="20"/></hp:tc>`;c+=cs;return out}).join('')+'</hp:tr>';TH+=row.h});
     return `<hp:tbl id="${1000000000+Math.floor(Math.random()*900000000)}" zOrder="0" numberingType="TABLE" textWrap="TOP_AND_BOTTOM" textFlow="BOTH_SIDES" lock="0" dropcapstyle="None" pageBreak="CELL" repeatHeader="0" rowCnt="${rows.length}" colCnt="${W.length}" cellSpacing="0" borderFillIDRef="65" noAdjust="0"><hp:sz width="${TW}" widthRelTo="ABSOLUTE" height="${TH}" heightRelTo="ABSOLUTE" protect="0"/><hp:pos treatAsChar="1" affectLSpacing="0" flowWithText="1" allowOverlap="0" holdAnchorAndSO="0" vertRelTo="PARA" horzRelTo="PARA" vertAlign="TOP" horzAlign="LEFT" vertOffset="0" horzOffset="0"/><hp:outMargin left="140" right="140" top="140" bottom="140"/><hp:inMargin left="60" right="60" top="20" bottom="20"/>${xml}</hp:tbl>`};
   const byG={};Object.keys(r.classes).sort((a,b)=>a.localeCompare(b,'ko',{numeric:true})).forEach(c=>{(byG[c.split('-')[0]]=byG[c.split('-')[0]]||[]).push(c)});
-  const CW=[1300,1480,1480,1480,1480,1480];/* 한 줄에 6반 */
+  const CW=[2300,3200,3200,3200,3200,3200];/* 한 줄에 3반 · 과목은 가로 한 줄 */
   const classTbl=code=>{const cl=r.classes[code];const days=P.grades[code.split('-')[0]].days;const maxP=Math.max(...days);
     const rows=[{h:900,cells:[{t:code,cs:6,b:1,bf:65}]},{h:820,cells:[{t:'',bf:64},...TB_DAYS.map(d=>({t:d,b:1,bf:64}))]}];
     for(let p=1;p<=maxP;p++)rows.push({h:820,cells:[{t:p+'교시',bf:64},...TB_DAYS.map((_,d)=>{const v=cl[d+'~'+p];return {t:v?tbShort(v.subject):'',bf:v?.special?66+(v.si%10):65}})]});return tbl(CW,rows)};
@@ -6345,7 +6345,9 @@ async function gdriveBlob(id){if(GBLOB.has(id))return GBLOB.get(id).blob;
   const bin=atob(j.b64);const u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
   const blob=new Blob([u8],{type:j.mime||'application/octet-stream'});blob.fname=j.name;GBLOB.set(id,{blob,url:URL.createObjectURL(blob)});return blob}
 async function gdriveURL(id){await gdriveBlob(id);return GBLOB.get(id).url}
-async function assetBlob(url,name){url=String(url||'');let b;if(url.startsWith('gdrive:'))b=await gdriveBlob(url.slice(7));else{const r=await fetch(url);if(!r.ok)throw new Error('파일을 받지 못했습니다.');b=await r.blob()}return unwrapBox(b,name)}
+async function assetBlob(url,name){url=String(url||'');let b;if(url.startsWith('gdrive:'))b=await gdriveBlob(url.slice(7));
+  else if(url.startsWith('data:')){/* 브라우저 저장 그림: fetch 없이 바로 풀기 (미리보기 창에서 data: 읽기가 막혀도 동작) */const k=url.indexOf(',');const head=url.slice(5,k);const body=url.slice(k+1);let u8;if(/;base64/i.test(head)){const bin=atob(body);u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i)}else u8=new TextEncoder().encode(decodeURIComponent(body));b=new Blob([u8],{type:head.split(';')[0]||''})}
+  else{const r=await fetch(url);if(!r.ok)throw new Error('파일을 받지 못했습니다.');b=await r.blob()}return unwrapBox(b,name)}
 /* 압축 상자에 넣어 올린 한글 파일이면 꺼내기 (진짜 .hwpx 는 그대로) */
 async function unwrapBox(b,name){try{if(!name||!/\.(hwp|hwpx)$/i.test(name))return b;const u8=new Uint8Array(await b.arrayBuffer());if(u8[0]!==0x50||u8[1]!==0x4b)return b;
   const files=unzipFiles(u8);if(files.mimetype||files['Contents/content.hpf'])return b;const k=Object.keys(files).find(x=>x===name||x.endsWith('/'+name))||(Object.keys(files).length===1?Object.keys(files)[0]:null);
@@ -12700,6 +12702,38 @@ render();}
 
 /* ===== 시연용 모델하우스 v2: 모든 기능에 예시 자료를 채우고, ‘최유나’ 선생님(관리자 · 3학년 1반 담임 · 3학년 부장)으로 둘러봄 (이 브라우저에만 저장) ===== */
 const DEMO_ME='최유나';
+/* 시연 자료 덧붙이기 2: 학급운영비(3학년 모든 반) · 반 배정(성향 입력 · 직접 배정) */
+async function DEMO_PATCH2(){const now=Date.now(),y=schoolYear();
+  const quiet=async fn=>{const a=window.ask,h=window.hcConfirm,t=window.toast;window.ask=async()=>true;window.hcConfirm=async()=>true;window.toast=()=>{};try{return await fn()}finally{window.ask=a;window.hcConfirm=h;window.toast=t}};
+  const step=async(name,fn)=>{try{await quiet(fn)}catch(e){console.warn('시연 자료 · '+name,e)}};
+  let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646};const pick=a=>a[Math.floor(rnd()*a.length)];
+  const g='3';const rooms=roomsOf(g);if(!rooms.length)return;
+  await step('학급운영비 · 모든 반',async()=>{if(!(S.classFunds||{})['g_'+g])await store.set('classFunds','g_'+g,{grade:g,kind:'grade',budget:500000,updatedAt:now,by:UID});
+    const slip=async(shop,date,items,total)=>{const c=document.createElement('canvas');c.width=420;c.height=300+items.length*30;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.fillStyle='#111';x.font='700 22px sans-serif';x.textAlign='center';x.fillText('신용카드 매출전표',210,40);x.textAlign='left';x.font='16px sans-serif';
+      [['가맹점명 : '+shop],['거래일시 : '+date+' 15:1'+items.length+':42'],['카드번호 : 9410-12**-****-3456']].forEach((l,i)=>x.fillText(l[0],24,80+i*26));let yy=170;items.forEach(([n,v])=>{x.fillText(n,24,yy);x.textAlign='right';x.fillText(v.toLocaleString(),396,yy);x.textAlign='left';yy+=30});
+      x.font='700 18px sans-serif';x.fillText('합계금액',24,yy+20);x.textAlign='right';x.fillText(total.toLocaleString()+'원',396,yy+20);return {id:null,url:c.toDataURL('image/jpeg',.85),name:shop+'.jpg',size:0,type:'image/jpeg'}};
+    const pool=[['다이소',`${y}-03-18`,[['학급 게시판 꾸미기 재료',28000],['네임펜 세트',14500]],42500,'학급 환경 구성 물품 구입'],['알파문구',`${y}-04-09`,[['모둠 활동 보드 6개',54000]],54000,'모둠 학습 보드 구입'],['쿠팡',`${y}-05-02`,[['어린이날 학급 선물 25개',87500]],87500,'어린이날 학급 선물 구입'],
+      ['하나로마트',`${y}-06-12`,[['과일 간식',36800]],36800,'학급 협동 활동 간식 구입'],['교보문고',`${y}-07-03`,[['학급 문고 도서 8권',96000]],96000,'학급 문고 도서 구입'],['홈플러스',`${y}-09-15`,[['추석 송편 만들기 재료',45200]],45200,'계기 교육 체험 재료 구입'],['G마켓',`${y}-10-21`,[['보드게임 3종',63900]],63900,'놀이 시간 보드게임 구입']];
+    for(let k=0;k<rooms.length;k++){const r=rooms[k];const d=(S.classFunds||{})[r.id];if(d&&(d.receipts||[]).length)continue;const n=3+(k%3);const receipts=[];
+      for(let j=0;j<n;j++){const [shop,date,items,total,content]=pool[(k*2+j)%pool.length];receipts.push({id:'dp'+k+'_'+j,at:now+j,date,content,amount:total,shop,note:'',st:'ok',err:'',ocrText:'',file:await slip(shop,date,items,total)})}
+      receipts.sort((a,b)=>a.date.localeCompare(b.date));await store.set('classFunds',r.id,{grade:g,room:r.id,recvDate:`${y}-03-04`,name:r.teacher||'',receipts,updatedAt:now,by:UID})}});
+  await step('반 배정',async()=>{const F='김이박최정강조윤장임한오서신권황안송류홍'.split(''),M=['민준','서준','도윤','예준','시우','하준','주원','지호','지후','준우','현우','건우','우진','선우','연우','유준','정우','승우','시윤','은호'],W=['서연','서윤','지우','서현','민서','하은','하윤','윤서','지유','채원','지민','수아','지아','소율','다은','예은','수빈','은서','가은','예린'];
+    const used=new Set();const nm=sx=>{for(let i=0;i<200;i++){const n=pick(F)+pick(sx==='남'?M:W);if(!used.has(n)){used.add(n);return n}}return pick(F)+pick(M)+used.size};
+    const K=rooms.length;await store.set('classAssign','g'+g+'_cfg',{k:K,at:now});
+    const roster=rooms.map((r,ri)=>{const n=22+(ri%3);const L=[];for(let i=0;i<n;i++){const sx=i<Math.ceil(n/2)?'남':'여';L.push({name:nm(sx),sx})}return L});
+    /* 성향으로 배정하기: 모든 반 입력 · 제출 */
+    for(let ri=0;ri<K;ri++){const r=rooms[ri];const stu=roster[ri].map((p,i)=>{const s=caNewStu(i+1);s.name=p.name;s.sx=p.sx;CA_TR.forEach(([t])=>{const v=rnd();s.t[t]=v<.12?1:v<.3?2:v<.7?3:v<.88?4:5});
+        if(i===2){s.t.prob=5;s.t.grp=4}if(i===5)s.t.acad=1;if(i===8)s.t.ext=5;if(ri===0&&i===10)s.out=true;if(ri===1&&i===3)s.care=true;return s});
+      if(ri===1){stu[0].twin=true;stu[1].twin=true}
+      const rels=[{t:'apart',a:`${r.id}:3`,b:`${r.id}:7`,m:'잦은 다툼'},{t:'same',a:`${r.id}:${roster[ri].length-1}`,b:`${r.id}:${roster[ri].length}`,m:'적응 도우미'}];
+      if(ri===0&&K>=3)rels.push({t:'grp',ms:rooms.slice(0,Math.min(4,K)).map(x=>`${x.id}:4`),m:'한 무리로 몰려다님'});if(ri===0&&K>=2)rels.push({t:'apart',a:`${rooms[0].id}:1`,b:`${rooms[1].id}:2`,m:'학부모 요청'});
+      await store.set('classAssign',`g${g}_${r.id}`,{grade:g,room:r.id,stu,rels,submitted:true,at:now,by:UID})}
+    /* 직접 배정하기: 명단 · 특별표시 · 일부 배정 */
+    const ids=[];for(let ri=0;ri<K;ri++){const r=rooms[ri];const stu=roster[ri].map((p,i)=>{const mk={};if(i===2)mk.life=true;if(i===5)mk.acad=true;if(i===8)mk.ext=true;if(ri===0&&i===10)mk.out=true;if(ri===1&&i===3)mk.care=true;if(ri===1&&i<2)mk.twin=true;
+        const left=i>=roster[ri].length-3;return {id:'d'+ri+'_'+i,name:p.name,sx:p.sx,c:left?-1:(i+ri)%K,mk}});ids.push(stu.map(s=>r.id+'|'+s.id));
+      await store.set('classAssign',`g${g}_m_${r.id}`,{grade:g,room:r.id,stu,at:now,by:UID})}
+    const rels=[{t:'apart',a:ids[0][2],b:ids[0][6],m:'잦은 다툼'},{t:'same',a:ids[0][9],b:ids[0][15],m:'적응 도우미'}];if(K>=2)rels.push({t:'apart',a:ids[0][0],b:ids[1][1],m:'학부모 요청'});
+    await store.set('classAssign',`g${g}_mrel`,{rels,grps:K>=3?[{ms:ids.slice(0,Math.min(4,K)).map(L=>L[3]),m:'한 무리로 몰려다님'}]:[],at:now,by:UID})})}
 async function DEMO_EXTRA(){
   const T=today(),D=n=>dk(addDays(parseD(T),n)),now=Date.now(),y=schoolYear(),WK=dk(weekStart(parseD(T)));const W=d=>dk(addDays(parseD(WK),d));
   const quiet=async fn=>{const a=window.ask,h=window.hcConfirm,t=window.toast;window.ask=async()=>true;window.hcConfirm=async()=>true;window.toast=()=>{};try{return await fn()}finally{window.ask=a;window.hcConfirm=h;window.toast=t}};
@@ -12883,6 +12917,7 @@ FORM.demoForm=f=>{const label=f.dataset.label;const d=fd(f);const cur=demoDB()[l
   const wait=async()=>{for(let i=0;i<200&&(typeof MODE==='undefined'||MODE==='connecting');i++)await new Promise(r=>setTimeout(r,100));
     if(MODE!=='local')return;let done=null;try{done=localStorage.getItem(KEY);if(!done&&localStorage.getItem('sop_demo_v1')){Object.keys(localStorage).filter(k=>k.startsWith('sop')).forEach(k=>localStorage.removeItem(k));location.reload();return}}catch(e){}
     if(!done){cover(true);try{await SEED();await DEMO_EXTRA();localStorage.setItem(KEY,'1')}catch(e){console.warn('시연 자료 채우기 오류',e)}cover(false);try{render()}catch(e){}}
+    try{if(!localStorage.getItem('sop_demo_p2')){cover(true);try{await DEMO_PATCH2()}catch(e){console.warn(e)}localStorage.setItem('sop_demo_p2','1');cover(false);try{render()}catch(e){}}}catch(e){}
     try{if(typeof SESSION!=='undefined'&&!SESSION)ACT.login()}catch(e){}
     ribbon()};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',wait);else wait();
