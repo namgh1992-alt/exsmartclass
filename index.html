@@ -8321,7 +8321,9 @@ const wgId=(room,wk)=>`${room}_${wk}`;
 const t12=t=>{const m=String(t||'').match(/^(\d{1,2}):(\d\d)/);if(!m)return t||'';let h=+m[1];if(h>12)h-=12;return `${String(h).padStart(2,'0')}:${m[2]}`};
 function wgSemInfo(room,wk){const per=prPeriod(room,wk);const n=Math.max(1,Math.floor((parseD(wk)-weekStart(parseD(per.R.start)))/(7*864e5))+1);return {sk:per.sk,label:`${per.y?per.y+'학년도 ':''}${per.sk==='s1'?'1학기':'2학기'}`,n,range:per.R,plan:hcPlan(room),per}}
 function wgBaseCells(room,wk){const g=String(room.grade);const si=wgSemInfo(room,wk);const cells=hcCells(room,wk,dk(addDays(parseD(wk),4)),si.plan,{any:true});const out={};
+  /* 주간 학급 시간표에서 지운 시간(그 주 시간표에 칸이 없음)은 주간학습 안내에서도 뺌 */const tdoc=S.tt[ttId(g,wk)];
   cells.forEach(c=>{const kk=c.dow+'~'+c.p;const s=c.count||c.cur||c.base;
+    if(c.kind!=='off'&&tdoc&&!c.v)return;
     if(c.kind==='off'){out[kk]={subject:'',unit:c.p===1?c.label:'',title:'',pages:'',off:true};return}
     const sub=c.kind==='special'&&c.v?.special==='교담'?`${hcNorm(c.v.subject)}(전담)`:c.kind==='special'?`${c.v?.subject||s}`:/^창체/.test(s)?'창의적 체험활동':s;
     let unit='';if(c.kind==='law')unit=c.law;else if(/^창체/.test(s)){unit=c.kind==='event'?c.ev:hcShort(s)}else if(c.kind==='event')unit=c.ev;else if(c.kind==='special'&&c.v?.special==='강사')unit=c.v.subject||'';
