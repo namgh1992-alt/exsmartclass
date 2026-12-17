@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html lang="ko"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <meta charset="utf-8">
 <title>교무실 시연용</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -260,6 +260,9 @@ h1,h2,h3{text-wrap:balance}
 @media (prefers-reduced-motion:reduce){.redpen-drawing .redpen-text::after,.redpen-erasing .redpen-text::after{animation:none}}
 
 /* Timetable */
+.hol-vt{writing-mode:vertical-rl;text-orientation:upright;letter-spacing:.35em;font-weight:800;margin:auto;line-height:1.2}
+.tt-holcell{position:relative;min-width:60px;background:color-mix(in srgb,var(--danger) 9%,transparent);color:var(--danger);text-align:center;vertical-align:middle;border-radius:12px;font-size:1.15em}.tt-holcell .hol-vt{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%)}
+#wgPaper td.wp-wg-off,.wp-wg td.wp-wg-off{background:#f6e1e4!important;color:#b0303a;text-align:center;vertical-align:middle;font-size:15pt}.wp-wg-off .hol-vt{display:inline-block}
 .ttx-bar{display:flex;flex-direction:column;gap:8px;background:var(--violet-soft,#f1ebff);color:inherit}.ttx-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.ttx-row>span{flex:1;min-width:200px}
 .tt-wrap{overflow-x:auto}
 .tt{border-collapse:separate;border-spacing:4px;min-width:680px;width:100%;table-layout:fixed}
@@ -3312,10 +3315,14 @@ function auraAttr(list){const ks=list.filter(Boolean).filter(auraOn);if(!ks.leng
   const grad=n===1?'':`--ring:conic-gradient(from var(--ang),${cols.map((c,i)=>`${c} ${Math.round(i*100/n)}% ${Math.round((i+1)*100/n)}%`).join(',')});`;
   const st=`--c:${cols[0]};--c2:${cols[1]||cols[0]};--c3:${cols[2]||cols[1]||cols[0]};${grad}`;
   return {cls:'aura '+ks.map(k=>'a-'+k).join(' ')+(n>1?' multi':''),st,dots:n>1?`<span class="aura-dots" title="${esc(ks.map(k=>AURA_NAME[k]).join(' · '))}">${ks.map(k=>`<i style="background:${AURA_COL[k]}"></i>`).join('')}</span>`:''}}
+/* 휴일·방학 이름 (없으면 '') */
+function holName(d){try{const c=scCats();return c.hol.get(d)||(c.vac.has(d)?'방학':'')}catch(e){return ''}}
+const vtHTML=t=>`<div class="hol-vt">${esc(String(t||'휴일').replace(/\s+/g,''))}</div>`;
 function timetablePanel(g,opt={}){const rooms=roomsOf(g);const wk=dk(ui.ttWeek);
   if(!rooms.length)return `<section class="card"><div class="head"><h2>🗓️ 주간 학급 시간표</h2></div><div class="empty">반을 먼저 추가하면 시간표를 입력할 수 있습니다.</div></section>`;
   ui.roomIdx=Math.min(ui.roomIdx,rooms.length-1);const active=rooms[ui.roomIdx];const days=Array.from({length:5},(_,i)=>dk(addDays(ui.ttWeek,i)));const all=slotsInWeek(wk);const slots=ttSlots(g,wk);
-  const bl=bellFor(g);let body='';for(const p of ttPeriods(g)){const bt=bl.find(x=>x.p===p);body+=`<tr><th>${p}교시${bt?`<br><small class="muted" style="font-weight:600">${esc(bt.s)}</small>`:''}</th>`;for(const day of days){
+  const bl=bellFor(g);let body='';const PS=ttPeriods(g);const HN=Object.fromEntries(days.map(d=>[d,holName(d)]));for(const p of PS){const bt=bl.find(x=>x.p===p);body+=`<tr><th>${p}교시${bt?`<br><small class="muted" style="font-weight:600">${esc(bt.s)}</small>`:''}</th>`;for(const day of days){
+    if(HN[day]){if(p===PS[0])body+=`<td rowspan="${PS.length}" class="tt-holcell">${vtHTML(HN[day])}</td>`;continue}
     const gf=cellFlags(rooms,slots,day,p);
     if(!ui.merge){const v=slots[skey(active.id,day,p)];const item=v?{...v,grade:g,room:active.id,date:day,period:p}:null;const cf=conflictsFor(item,all);const au=auraAttr([cf.length&&'conflict',gf.same&&'overlap',gf.noSpecial&&'glow']);
       body+=`<td><button class="ttc ${au.cls} ${ME.canWrite?'tt-dnd':''}" title="${cf.length?esc('중복 배정: '+cf.map(x=>officeLabel(x.grade)+' '+roomName(x.room)+' '+x.subject).join(', ')):gf.same?'모든 반이 같은 과목':gf.noSpecial?'모든 반에 교담·강사 시간이 없음':''}" style="${v?`background:${subjColor(v.subject+'|'+(v.special?v.teacher:''))};`:''}${au.st}" data-act="slot" data-date="${day}" data-p="${p}" data-room="${active.id}">${au.dots}${v?`<b>${esc(v.subject)}</b><small>${esc(v.teacher||'')}</small>${v.special?`<span class="tpill">${esc(v.special)}</span>`:''}${v.native?'<span class="tpill nat">원어민</span>':''}${v.law?`<span class="tpill law" title="${esc(v.law)}">⚖ 법정</span>`:''}${v.ev?`<span class="tpill ev" title="${esc(v.ev)}">★ 행사</span>`:''}${(()=>{const l=typeof prCellLine==='function'?prCellLine(active,day,p):null;return l&&l.title?`<small class="tprog" title="${esc((l.unit||'')+' '+l.title)}">${esc(String(l.title).replace(/^☞/,''))}</small>`:''})()}`:'<span class="muted small">+ 입력</span>'}${cf.length?'<small class="cf">⚠ 교담·강사 충돌</small>':''}</button></td>`}
@@ -6921,7 +6928,7 @@ function hwpKit(){const H=wpHeader();const C=H.C,P=H.P,B=H.B;const tx=s=>xe(Stri
     return ls.map(l=>{const o=typeof l==='string'?{t:l}:l;return para(run((c.bullet?'▪ ':'')+o.t,o.c||c.c||C.n),c.p||P.c)}).join('')};
   const tbl=(W,rows,tbf)=>{const TW=W.reduce((a,b)=>a+b,0);let TH=0;const occ={};let xml='';
     rows.forEach((row,ri)=>{let c=0;xml+='<hp:tr>'+row.cells.map(cell=>{while(occ[ri+'_'+c])c++;const cs=cell.cs||1,rs=cell.rs||1;for(let a=0;a<rs;a++)for(let b=0;b<cs;b++)occ[(ri+a)+'_'+(c+b)]=1;
-      const w=W.slice(c,c+cs).reduce((a,b)=>a+b,0);const o=`<hp:tc name="" header="0" hasMargin="1" protect="0" editable="0" dirty="0" borderFillIDRef="${cell.bf||B.plain}"><hp:subList id="" textDirection="HORIZONTAL" lineWrap="BREAK" vertAlign="${cell.va||'CENTER'}" linkListIDRef="0" linkListNextIDRef="0" textWidth="0" textHeight="0" hasTextRef="0" hasNumRef="0">${cellParas(cell)}</hp:subList><hp:cellAddr colAddr="${c}" rowAddr="${ri}"/><hp:cellSpan colSpan="${cs}" rowSpan="${rs}"/><hp:cellSz width="${w}" height="${row.h}"/><hp:cellMargin left="280" right="280" top="140" bottom="140"/></hp:tc>`;c+=cs;return o}).join('')+'</hp:tr>';TH+=row.h});
+      const w=W.slice(c,c+cs).reduce((a,b)=>a+b,0);const o=`<hp:tc name="" header="0" hasMargin="1" protect="0" editable="0" dirty="0" borderFillIDRef="${cell.bf||B.plain}"><hp:subList id="" textDirection="${cell.vt?'VERTICAL':'HORIZONTAL'}" lineWrap="BREAK" vertAlign="${cell.va||'CENTER'}" linkListIDRef="0" linkListNextIDRef="0" textWidth="0" textHeight="0" hasTextRef="0" hasNumRef="0">${cellParas(cell)}</hp:subList><hp:cellAddr colAddr="${c}" rowAddr="${ri}"/><hp:cellSpan colSpan="${cs}" rowSpan="${rs}"/><hp:cellSz width="${w}" height="${row.h}"/><hp:cellMargin left="280" right="280" top="140" bottom="140"/></hp:tc>`;c+=cs;return o}).join('')+'</hp:tr>';TH+=row.h});
     return `<hp:tbl id="${1100000000+(++tid)}" zOrder="${tid}" numberingType="TABLE" textWrap="TOP_AND_BOTTOM" textFlow="BOTH_SIDES" lock="0" dropcapstyle="None" pageBreak="CELL" repeatHeader="1" rowCnt="${rows.length}" colCnt="${W.length}" cellSpacing="0" borderFillIDRef="${tbf||B.plain}" noAdjust="0"><hp:sz width="${TW}" widthRelTo="ABSOLUTE" height="${TH}" heightRelTo="ABSOLUTE" protect="0"/><hp:pos treatAsChar="1" affectLSpacing="0" flowWithText="1" allowOverlap="0" holdAnchorAndSO="0" vertRelTo="PARA" horzRelTo="PARA" vertAlign="TOP" horzAlign="LEFT" vertOffset="0" horzOffset="0"/><hp:outMargin left="0" right="0" top="0" bottom="0"/><hp:inMargin left="280" right="280" top="140" bottom="140"/>${xml}</hp:tbl>`};
   const tblPara=(W,rows,pr,tbf)=>para(`<hp:run charPrIDRef="${C.n}">${tbl(W,rows,tbf)}<hp:t/></hp:run>`,pr??P.c);
   const lab=(t,extra={})=>({lines:wpLines(t),c:C.b,p:P.c,bf:B.plain,...extra});
@@ -8393,16 +8400,19 @@ function wgRecommend(room,wk){const g=String(room.grade);const si=wgSemInfo(room
 const WG_NOTICE='♠ 9시까지 아침 독서 시간을 운영합니다. 읽을 책을 준비하세요.\n♠ 가정에서 가방 정리 및 숙제, 준비물 준비 등은 스스로 할 수 있도록 합니다.\n♠ 교육과정 운영상 주간학습안내와 실제 내용이 다를 수 있습니다.';
 function wgDoc(room,wk){const s=S.weekGuides?.[wgId(room.id,wk)];return s?{...s}:null}
 const wgCanEdit=room=>ME.admin||norm(room.teacher)===norm(myName())||hcCanGrade(room.grade);
-function wgPaperHTML(M,edit){const ce=edit?'contenteditable="true"':'';const cellOf=(d,p)=>M.cells[`${d}~${p}`]||{subject:'',unit:'',title:'',pages:''};
+function wgPaperHTML(M,edit){const ce=edit?'contenteditable="true"':'';const cellOf=(d,p)=>M.cells[`${d}~${p}`]||{subject:'',unit:'',title:'',pages:''};const OFF=wgOffDays(M);
   return `<div class="wp-paper wp-wg ${edit?'wg-editing':''}" id="wgPaper"><table class="wp-wgt"><colgroup><col style="width:10%"><col><col><col><col><col></colgroup><tbody>
   <tr><td colspan="6" class="wp-wg-title"><div ${ce} data-wg="title">${esc(M.title)}</div></td></tr>
   <tr><td colspan="4" class="wp-wg-head"><div ${ce} data-wg="head">${esc(M.head)}</div></td><td colspan="2" class="wp-wg-school"><div ${ce} data-wg="school">${esc(M.school)}</div></td></tr>
   <tr class="wp-wg-days"><td></td>${M.days.map(d=>`<td>${WD[parseD(d).getDay()]} (${parseD(d).getDate()}일)</td>`).join('')}</tr>
   ${M.periods.map(P=>[0,1,2].map(r=>`<tr class="wp-wg-r${r}">${r===0?`<td rowspan="3" class="wp-wg-p"><b>${P.p}교시</b><small>(${esc(P.s)}∼<br>${esc(P.e)})</small></td>`:''}${[0,1,2,3,4].map(d=>{const c=cellOf(d,P.p);const k=`${d}~${P.p}`;
+    if(OFF[d]!=null)return r===0&&P===M.periods[0]?`<td rowspan="${M.periods.length*3}" class="wp-wg-off">${vtHTML(OFF[d])}</td>`:'';
     if(r===0)return `<td class="wp-wg-sub ${c.off?'off':''}" style="${c.subject&&!c.off?`background:${wgColor(c.subject)}`:''}"><div data-wg="c" data-k="${k}" data-f="subject" title="${edit?'눌러서 고른 뒤 다른 과목을 누르면 자리를 바꿉니다':'과목은 시간표에서 옵니다'}">${esc(c.subject||'')}</div></td>`;
     if(r===1)return `<td class="wp-wg-con"><div ${ce} data-wg="c" data-k="${k}" data-f="unit" class="u">${esc(c.unit||'')}</div><div ${ce} data-wg="c" data-k="${k}" data-f="title" class="t">${esc(c.title||'')}</div></td>`;
     return `<td class="wp-wg-pg"><div ${ce} data-wg="c" data-k="${k}" data-f="pages">${esc(c.pages||'')}</div></td>`}).join('')}</tr>`).join('')).join('')}
   <tr class="wp-wg-note"><td class="wp-wg-p"><b>가정<br>통신</b></td><td colspan="5"><div ${ce} data-wg="notice" class="nt">${esc(M.notice).replace(/\n/g,'<br>')}</div></td></tr></tbody></table></div>`}
+/* 하루 전체가 휴일인 요일 → {요일번호: 이름} */
+function wgOffDays(M){const o={};if(!M.periods.length)return o;[0,1,2,3,4].forEach(d=>{const cs=M.periods.map(P=>M.cells[`${d}~${P.p}`]||{});const hn=holName(M.days[d]);if(!(cs.some(c=>c.off)||hn)||!cs.every(c=>c.off||!String(c.subject||'').trim()))return;o[d]=cs.map(c=>c.unit).find(Boolean)||holName(M.days[d])||'휴일'});return o}
 const WG_COL={'국어':'#fde2e2','수학':'#dfe9fb','사회':'#fff1d6','과학':'#dff3e4','도덕':'#efe4f7','영어':'#e0f2f1','체육':'#e3f0d8','음악':'#fbe3f0','미술':'#fdecd9','실과':'#eef0d6','창의적 체험활동':'#f1efe7'};
 const wgColor=s=>WG_COL[String(s).replace(/\(전담\)$/,'')]||'#f4f4ef';
 function wgRead(){const host=$('#wgPaper');if(!host||!WG)return null;const M=WG;const cells=JSON.parse(JSON.stringify(M.cells));
@@ -8414,10 +8424,11 @@ ACT.wgPdf=async()=>{if(!WG)return;await planPdf($('#wgPaper'),hwpName(`주간학
 ACT.wgHwp=async()=>{const M=wgRead();if(!M)return;try{await saveHwpx(wgHwpx(M),hwpName(`주간학습안내 ${M.room.name} ${M.wk}`))}catch(e){console.error(e);toast('한글 파일을 만들지 못했습니다: '+(e.message||e),'warn')}};
 function wgHwpx(M){const K=hwpKit();const {C,P,B,run,tblPara}=K;const W=[4200,9000,9000,9000,9000,9000];const cell=(t,x={})=>({lines:String(t||'').split('\n').filter(Boolean),c:C.s,p:P.c,...x});
   const rows=[{h:2200,cells:[cell(M.title,{cs:6,c:C.title})]},{h:1200,cells:[cell(M.head,{cs:4,c:C.b}),cell(M.school,{cs:2,c:C.b})]},{h:1100,cells:[cell('',{bf:B.hd}),...M.days.map(d=>cell(`${WD[parseD(d).getDay()]} (${parseD(d).getDate()}일)`,{c:C.b,bf:B.hd}))]}];
-  M.periods.forEach(Pd=>{const c=d=>M.cells[`${d}~${Pd.p}`]||{};
-    rows.push({h:1000,cells:[cell(`${Pd.p}교시\n(${Pd.s}∼\n${Pd.e})`,{rs:3,c:C.b,bf:B.hd}),...[0,1,2,3,4].map(d=>cell(c(d).subject,{c:C.b,bf:c(d).off?B.pink:B.yel}))]});
-    rows.push({h:1800,cells:[0,1,2,3,4].map(d=>cell([c(d).unit,c(d).title].filter(Boolean).join('\n')))});
-    rows.push({h:900,cells:[0,1,2,3,4].map(d=>cell(c(d).pages,{c:C.xs}))})});
+  const OFF=wgOffDays(M);const on=[0,1,2,3,4].filter(d=>OFF[d]==null);
+  M.periods.forEach((Pd,pi)=>{const c=d=>M.cells[`${d}~${Pd.p}`]||{};
+    rows.push({h:1000,cells:[cell(`${Pd.p}교시\n(${Pd.s}∼\n${Pd.e})`,{rs:3,c:C.b,bf:B.hd}),...[0,1,2,3,4].flatMap(d=>OFF[d]!=null?(pi?[]:[cell(String(OFF[d]).replace(/\s+/g,''),{rs:M.periods.length*3,c:C.b,bf:B.pink,vt:1})]):[cell(c(d).subject,{c:C.b,bf:c(d).off?B.pink:B.yel})])]});
+    rows.push({h:1800,cells:on.map(d=>cell([c(d).unit,c(d).title].filter(Boolean).join('\n')))});
+    rows.push({h:900,cells:on.map(d=>cell(c(d).pages,{c:C.xs}))})});
   rows.push({h:2600,cells:[cell('가정\n통신',{c:C.b,bf:B.hd}),cell(M.notice,{cs:5})]});
   return K.pack(K.first('')+tblPara(W,rows),M.title,`${M.title} ${M.head}`)}
 /* 진도표 올리기 */
