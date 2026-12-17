@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <meta charset="utf-8">
 <title>교무실 시연용</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -260,6 +260,7 @@ h1,h2,h3{text-wrap:balance}
 @media (prefers-reduced-motion:reduce){.redpen-drawing .redpen-text::after,.redpen-erasing .redpen-text::after{animation:none}}
 
 /* Timetable */
+.ttx-bar{display:flex;flex-direction:column;gap:8px;background:var(--violet-soft,#f1ebff);color:inherit}.ttx-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.ttx-row>span{flex:1;min-width:200px}
 .tt-wrap{overflow-x:auto}
 .tt{border-collapse:separate;border-spacing:4px;min-width:680px;width:100%;table-layout:fixed}
 .tt th{font-size:calc(18px * var(--fs,1));padding:7px;background:var(--surface2);border-radius:7px;font-weight:800}
@@ -3324,8 +3325,8 @@ function timetablePanel(g,opt={}){const rooms=roomsOf(g);const wk=dk(ui.ttWeek);
       body+=`<td><button class="ttc ${au.cls}" style="${au.st}" data-act="slot" data-date="${day}" data-p="${p}" data-room="${rooms[0].id}">${au.dots}${items.filter(x=>x.v).map(({r,v})=>`<small class="subj" style="background:${subjColor(v.subject+'|'+(v.special?v.teacher:''))}"><b>${esc(String(r.name).replace(/^\d+학년\s*/,''))}</b> ${esc(v.subject)}${v.special?' · '+esc(v.special):''}${v.native?' · 원어민':''}</small>`).join('')||(noSpecial?'<small>✨ 교담·강사 없음</small>':'')}${cfc?`<small class="cf">⚠ ${cfc}건 충돌</small>`:''}</button></td>`}}
     body+='</tr>'}
   return `<section class="card"><div class="head"><h2>🗓️ 주간 학급 시간표</h2><div class="tools"><button class="btn gray sm" data-act="ttWeek" data-n="-1">← 전주</button><b class="tnum">${esc(fmtD(wk))} 주간</b><button class="btn gray sm" data-act="ttWeek" data-n="1">다음 주 →</button><button class="btn gray sm" data-act="ttWeek" data-n="0">이번 주</button></div></div>
-  <div class="actions" style="margin-bottom:10px"><button class="btn gray sm" data-act="roomNav" data-n="-1" ${ui.merge?'disabled':''} aria-label="이전 반">◀</button>${ui.merge?`<b>전체 ${rooms.length}개 반 합쳐 보기</b>`:`<select class="inp tt-room-sel" data-chg="roomPick" aria-label="반 고르기">${rooms.map((r,i)=>`<option value="${i}" ${i===ui.roomIdx?'selected':''}>${esc(r.name)}</option>`).join('')}</select>`}<button class="btn gray sm" data-act="roomNav" data-n="1" ${ui.merge?'disabled':''} aria-label="다음 반">▶</button><button class="btn sm ${ui.merge?'':'light'}" data-act="ttMerge">${ui.merge?'반별 보기':'합쳐 보기'}</button><button class="btn gray sm w" data-act="ttCopy">↺ 전주 시간표 가져오기</button><button class="btn gray sm" data-act="ttAudit">전체 충돌 점검</button>${opt.curri?'':'<button class="btn dark sm" data-act="placeOpen" title="강좌를 등록하고 빈 자리에 강사를 배정합니다">🧑‍🏫 강사 강좌 등록</button>'}<button class="btn light sm" data-act="exportTT">CSV</button></div>${!ui.merge&&ME.canWrite?'<p class="help tt-dnd-help" style="margin:-4px 0 10px">✋ 과목 칸을 <b>끌어서</b> 다른 칸에 놓으면 두 과목이 서로 바뀝니다. (태블릿은 칸을 길게 누른 뒤 끌기)</p>':''}
-  ${usesBase(g,wk)?`<div class="editbar" style="background:var(--sky-soft);color:var(--sky)">🗓️ 이 주는 <b>&nbsp;학급 기본 시간표&nbsp;</b>가 적용되어 있습니다. 칸을 고치면 이 주만 바뀝니다. ${canBase()?'<button class="link" data-act="go" data-page="basett">기본 시간표 관리 →</button>':''}</div>`:''}${typeof wgBannerHTML==='function'&&!ui.merge?wgBannerHTML(g,active,opt.curri):''}<div class="tt-wrap"><table class="tt"><thead><tr><th>교시</th>${days.map(d=>{const h=typeof scCats==='function'?(()=>{const c=scCats();return c.hol.get(d)||(c.vac.has(d)?'방학':'')})():'';return `<th class="${h?'tt-hol':''}">${WD[parseD(d).getDay()]}<br><span class="tnum">${d.slice(5).replace('-','/')}</span>${h?`<small class="tt-holn">${esc(h)}</small>`:''}</th>`}).join('')}</tr></thead><tbody>${body}</tbody></table></div>
+  <div class="actions" style="margin-bottom:10px"><button class="btn gray sm" data-act="roomNav" data-n="-1" ${ui.merge?'disabled':''} aria-label="이전 반">◀</button>${ui.merge?`<b>전체 ${rooms.length}개 반 합쳐 보기</b>`:`<select class="inp tt-room-sel" data-chg="roomPick" aria-label="반 고르기">${rooms.map((r,i)=>`<option value="${i}" ${i===ui.roomIdx?'selected':''}>${esc(r.name)}</option>`).join('')}</select>`}<button class="btn gray sm" data-act="roomNav" data-n="1" ${ui.merge?'disabled':''} aria-label="다음 반">▶</button><button class="btn sm ${ui.merge?'':'light'}" data-act="ttMerge">${ui.merge?'반별 보기':'합쳐 보기'}</button><button class="btn gray sm w" data-act="ttCopy">↺ 전주 시간표 가져오기</button><button class="btn gray sm" data-act="ttAudit">전체 충돌 점검</button>${opt.curri?'':'<button class="btn dark sm" data-act="placeOpen" title="강좌를 등록하고 빈 자리에 강사를 배정합니다">🧑‍🏫 강사 강좌 등록</button>'}<button class="btn light sm" data-act="exportTT">CSV</button></div>${!ui.merge&&ME.canWrite?'<p class="help tt-dnd-help" style="margin:-4px 0 10px">✋ 과목 칸을 <b>끌어서</b> 다른 칸에 놓으면 두 과목이 서로 바뀝니다. (태블릿은 칸을 길게 누른 뒤 끌기) 전담 시간을 옮길 때 그 시간에 전담 선생님이 다른 반 수업 중이면 그 반 담임 선생님께 <b>교환 요청</b>이 가고, 수락하면 두 반 시간표가 함께 바뀝니다.</p>':''}
+  ${usesBase(g,wk)?`<div class="editbar" style="background:var(--sky-soft);color:var(--sky)">🗓️ 이 주는 <b>&nbsp;학급 기본 시간표&nbsp;</b>가 적용되어 있습니다. 칸을 고치면 이 주만 바뀝니다. ${canBase()?'<button class="link" data-act="go" data-page="basett">기본 시간표 관리 →</button>':''}</div>`:''}${ttxPendingHTML(g,wk)}${typeof wgBannerHTML==='function'&&!ui.merge?wgBannerHTML(g,active,opt.curri):''}<div class="tt-wrap"><table class="tt"><thead><tr><th>교시</th>${days.map(d=>{const h=typeof scCats==='function'?(()=>{const c=scCats();return c.hol.get(d)||(c.vac.has(d)?'방학':'')})():'';return `<th class="${h?'tt-hol':''}">${WD[parseD(d).getDay()]}<br><span class="tnum">${d.slice(5).replace('-','/')}</span>${h?`<small class="tt-holn">${esc(h)}</small>`:''}</th>`}).join('')}</tr></thead><tbody>${body}</tbody></table></div>
   <div class="tt-legend aura-checks" role="group" aria-label="아우라 표시 선택"><b>아우라 표시</b>${AURA_KINDS.map(([k,cl,l])=>`<label class="aura-chk"><input type="checkbox" data-chg="auraToggle" data-k="${k}" ${auraOn(k)?'checked':''}><i class="lg ${cl}"></i>${l}</label>`).join('')}<span><i class="lg soft"></i>그 밖의 수업 (과목·강사별 색, 50% 흐리게)</span></div><p class="help">체크한 항목만 시간표에 아우라로 표시됩니다(이 기기에 기억). 한 칸에 여러 조건이 겹치면 해당 색이 모두 돌아가며 함께 빛나고, 칸 위쪽에 색 점으로도 표시됩니다. 반별 보기와 합쳐 보기 모두 학년 전체 반을 기준으로 판단합니다. 같은 교담·강사를 같은 날짜·교시에 다른 반(다른 학년 포함)에 넣으면 저장을 막습니다.</p></section>`}
 
 function slotModal(date,p,room){const g=curGrade();const rooms=roomsOf(g);const v=slotAt(g,room,date,p);
@@ -3775,10 +3776,62 @@ async function ttSwap(A,B){const g=curGrade();if(!ME.canWrite){toast('보기 전
   const k1=skey(room,d1,p1),k2=skey(room,d2,p2);
   const others=slotsInWeek(wk).filter(x=>!(x.grade===g&&x.room===room&&((x.date===d1&&+x.period===p1)||(x.date===d2&&+x.period===p2))));
   const cf=[...(a?conflictsFor({...a,grade:g,room,date:d2,period:p2},others).map(y=>[a,d2,p2,y]):[]),...(b?conflictsFor({...b,grade:g,room,date:d1,period:p1},others).map(y=>[b,d1,p1,y]):[])];
-  if(cf.length){info('바꿀 수 없습니다','교담 · 강사 선생님이 그 시간에 이미 다른 수업이 있습니다.\n\n'+cf.map(([s,d,p,y])=>`- ${s.teacher} (${s.subject}) → ${fmtD(d)} ${p}교시: ${officeLabel(y.grade)} ${roomName(y.room)} ${y.subject}`).join('\n'));return}
+  if(cf.length){const rq=ttxPlan(g,wk,room,d1,p1,d2,p2,a,b,cf);if(rq.ok){ttxAsk(rq);return}
+    info('바꿀 수 없습니다','교담 · 강사 선생님이 그 시간에 이미 다른 수업이 있습니다.\n\n'+cf.map(([s,d,p,y])=>`- ${s.teacher} (${s.subject}) → ${fmtD(d)} ${p}교시: ${officeLabel(y.grade)} ${roomName(y.room)} ${y.subject}`).join('\n')+(rq.why?'\n\n'+rq.why:''));return}
   const mv=s=>s?{...s,prog:null,si:null}:null;
   const lbl=(s,d,p)=>`${fmtD(d)} ${p}교시 ${s?s.subject:'빈 칸'}`;
   if(await guard(()=>store.merge('tt',ttId(g,wk),{slots:{[k1]:mv(b),[k2]:mv(a)}},ttBase(g,wk)),b&&a?`${lbl(a,d1,p1)} ↔ ${lbl(b,d2,p2)} 바꿨습니다.`:'과목을 옮겼습니다.')){instTaskSync(g,d1);if(d2!==d1)instTaskSync(g,d2)}}
+
+/* ===== 전담 시간 교환 요청: 옮길 시간에 그 전담 선생님이 다른 반 수업 중이면 → 그 반 담임에게 맞바꾸기 요청, 수락하면 두 반 시간표가 함께 바뀜 ===== */
+const ttxSig=s=>s?[s.subject||'',norm(s.teacher||''),s.special||''].join('|'):'';
+const ttxMv=s=>s?{...s,prog:null,si:null}:null;
+const ttxLbl=(d,p,s)=>`${fmtD(d)} ${p}교시 ${s?s.subject+(s.special?`(${s.teacher||s.special})`:''):'빈 칸'}`;
+/* 바뀐 뒤 상태로 충돌 다시 검사 */
+function ttxBad(wk,chg){const hit=x=>chg.some(c=>String(c.g)===String(x.grade)&&c.room===x.room&&c.d===x.date&&+c.p===+x.period);
+  const rest=slotsInWeek(wk).filter(x=>!hit(x));const nw=chg.filter(c=>c.v).map(c=>({...c.v,grade:String(c.g),room:c.room,date:c.d,period:+c.p}));
+  return nw.flatMap((x,i)=>conflictsFor(x,[...rest,...nw.filter((_,j)=>j!==i)]).map(z=>`- ${x.teacher} ${fmtD(x.date)} ${x.period}교시: ${roomName(x.room)} / ${officeLabel(z.grade)} ${roomName(z.room)} ${z.subject}`))}
+function ttxChg(r,cur){return [{g:r.g,room:r.room,d:r.d1,p:r.p1,v:cur.b},{g:r.g,room:r.room,d:r.d2,p:r.p2,v:cur.a},{g:r.og,room:r.oroom,d:r.d1,p:r.p1,v:cur.o2},{g:r.og,room:r.oroom,d:r.d2,p:r.p2,v:cur.o1}]}
+function ttxPlan(g,wk,room,d1,p1,d2,p2,a,b,cf){
+  const others=[...new Map(cf.map(x=>x[3]).map(y=>[y.grade+'|'+y.room,y])).values()];
+  if(others.length!==1)return {why:'두 반 이상과 겹쳐서 교환 요청을 보낼 수 없습니다. 한 번에 한 반과만 맞바꿀 수 있습니다.'};
+  const y=others[0];const og=String(y.grade),oroom=y.room;
+  const o1=slotAt(og,oroom,d1,p1),o2=slotAt(og,oroom,d2,p2);
+  const r={g:String(g),wk,room,d1,p1,d2,p2,og,oroom};const cur={a,b,o1,o2};
+  const bad=ttxBad(wk,ttxChg(r,cur));
+  if(bad.length)return {why:`${roomName(oroom)}과 같은 시간끼리 맞바꿔도 아래 충돌이 남아 교환 요청을 보낼 수 없습니다.\n`+bad.join('\n')};
+  const to=String(S.rooms[oroom]?.teacher||'').trim();
+  if(!to)return {why:`${roomName(oroom)} 담임 선생님 이름이 반별 재적에 없어 교환 요청을 보낼 수 없습니다. 담임을 입력하면 요청을 보낼 수 있습니다.`};
+  return {ok:true,...r,cur,to}}
+function ttxLines(r,cur){return [`${roomName(r.room)}: ${ttxLbl(r.d1,r.p1,cur.a)} ↔ ${ttxLbl(r.d2,r.p2,cur.b)}`,`${roomName(r.oroom)}: ${ttxLbl(r.d2,r.p2,cur.o2)} ↔ ${ttxLbl(r.d1,r.p1,cur.o1)}`]}
+async function ttxWrite(r,cur){const c=ttxChg(r,cur);const by={};c.forEach(x=>{const k=x.g+'|'+r.wk;(by[k]=by[k]||{g:x.g,slots:{}}).slots[skey(x.room,x.d,x.p)]=ttxMv(x.v)});
+  for(const o of Object.values(by))if(!await guard(()=>store.merge('tt',ttId(o.g,r.wk),{slots:o.slots},ttBase(o.g,r.wk))))return false;
+  for(const gg of new Set([r.g,r.og])){instTaskSync(gg,r.d1);if(r.d2!==r.d1)instTaskSync(gg,r.d2)}return true}
+const ttxSame=(x,r)=>x.rq&&x.rq.room===r.room&&x.rq.oroom===r.oroom&&x.rq.wk===r.wk&&[x.rq.d1+x.rq.p1,x.rq.d2+x.rq.p2].sort().join()===[r.d1+r.p1,r.d2+r.p2].sort().join();
+async function ttxAsk(r){const L=ttxLines(r,r.cur);const sp=[r.cur.a,r.cur.b,r.cur.o1,r.cur.o2].filter(s=>s&&s.special==='교담').map(s=>s.teacher);
+  if(norm(r.to)===norm(myName())){if(!await ask(`전담 선생님이 그 시간에 ${roomName(r.oroom)} 수업이 있습니다.\n${roomName(r.oroom)}도 담임이시니 두 반을 함께 맞바꿀까요?\n\n${L.join('\n')}`,{ok:'함께 바꾸기'}))return;
+    if(await ttxWrite(r,r.cur))toast('두 반 시간표를 맞바꿨습니다.');return}
+  if(vals('alerts').some(x=>x.kind==='ttx'&&x.status==='wait'&&ttxSame(x,r))){info('이미 요청했습니다',`${r.to} 선생님의 수락을 기다리고 있습니다.\n\n${L.join('\n')}`);return}
+  if(!await ask(`이 시간에는 전담 선생님이 ${roomName(r.oroom)} 수업 중입니다.\n${roomName(r.oroom)} 담임 ${r.to} 선생님께 서로 맞바꾸자는 요청을 보낼까요?\n수락하면 두 반 시간표가 함께 바뀝니다.\n\n${L.join('\n')}`,{ok:'교환 요청 보내기'}))return;
+  const me=myName()||displayName();const sig={a:ttxSig(r.cur.a),b:ttxSig(r.cur.b),o1:ttxSig(r.cur.o1),o2:ttxSig(r.cur.o2)};
+  if(await guard(()=>store.set('alerts','al'+nid(),{kind:'ttx',to:[r.to],fromName:me,cc:[...new Set(sp)],title:`🔁 전담 시간 교환 요청 · ${roomName(r.room)} → ${roomName(r.oroom)}`,body:`${me} 선생님(${roomName(r.room)})이 전담 시간을 맞바꾸자고 요청했습니다.\n${L.join('\n')}`,status:'wait',rq:{g:r.g,wk:r.wk,room:r.room,d1:r.d1,p1:r.p1,d2:r.d2,p2:r.p2,og:r.og,oroom:r.oroom,sig},by:UID,createdAt:Date.now(),readBy:{}}),`${r.to} 선생님께 교환 요청을 보냈습니다. 수락하면 시간표가 바뀝니다.`))render()}
+function ttxCurOf(rq){return {a:slotAt(rq.g,rq.room,rq.d1,rq.p1),b:slotAt(rq.g,rq.room,rq.d2,rq.p2),o1:slotAt(rq.og,rq.oroom,rq.d1,rq.p1),o2:slotAt(rq.og,rq.oroom,rq.d2,rq.p2)}}
+async function ttxClose(al,status,extra){const now=Date.now();await guard(()=>store.merge('alerts',al.id,{status,doneAt:now,readBy:{[UID]:now}},{}));
+  const me=myName()||displayName();const to=[...new Set([al.fromName,...(status==='ok'?al.cc||[]:[])].filter(Boolean))];
+  const head=status==='ok'?`✅ 전담 시간 교환 수락 · ${roomName(al.rq.oroom)}`:status==='no'?`↩ 전담 시간 교환 거절 · ${roomName(al.rq.oroom)}`:`⚠ 전담 시간 교환 못 함 · ${roomName(al.rq.oroom)}`;
+  if(to.length)await guard(()=>store.set('alerts','al'+nid(),{kind:'tt',to,title:head,body:`${me} 선생님이 ${status==='ok'?'교환을 수락해 두 반 시간표가 바뀌었습니다.':status==='no'?'교환 요청을 거절했습니다. 시간표는 그대로입니다.':'수락했지만 시간표가 그사이 바뀌어 교환하지 못했습니다.'}\n${(al.body||'').split('\n').slice(1).join('\n')}${extra?'\n\n'+extra:''}`,by:UID,createdAt:now,readBy:{}}))}
+ACT.ttxOk=async el=>{const al=S.alerts[el.dataset.id]?{...S.alerts[el.dataset.id],id:el.dataset.id}:null;if(!al||al.status!=='wait')return;const rq=al.rq;const cur=ttxCurOf(rq);
+  const same=ttxSig(cur.a)===rq.sig.a&&ttxSig(cur.b)===rq.sig.b&&ttxSig(cur.o1)===rq.sig.o1&&ttxSig(cur.o2)===rq.sig.o2;
+  if(!same){await ttxClose(al,'stale','요청 뒤에 두 반 중 한 반의 시간표가 바뀌었습니다. 다시 끌어서 요청해 주세요.');closeModal();info('교환할 수 없습니다','요청을 보낸 뒤 시간표가 바뀌어 이 요청은 더 쓸 수 없습니다.\n요청한 선생님께 다시 요청해 달라고 알렸습니다.');return}
+  const bad=ttxBad(rq.wk,ttxChg(rq,cur));if(bad.length){await ttxClose(al,'stale','지금 바꾸면 충돌이 생깁니다.\n'+bad.join('\n'));closeModal();info('교환할 수 없습니다','지금 바꾸면 아래 충돌이 생깁니다.\n'+bad.join('\n'));return}
+  if(!await ask(`수락하면 두 반 시간표가 함께 바뀝니다.\n\n${ttxLines(rq,cur).join('\n')}`,{ok:'수락하고 바꾸기'}))return;
+  if(!await ttxWrite(rq,cur))return;await ttxClose(al,'ok');closeModal();toast('교환을 수락했습니다. 두 반 시간표가 바뀌었습니다.')};
+ACT.ttxNo=async el=>{const al=S.alerts[el.dataset.id]?{...S.alerts[el.dataset.id],id:el.dataset.id}:null;if(!al||al.status!=='wait')return;if(!await ask('이 교환 요청을 거절할까요?\n시간표는 그대로 둡니다.',{ok:'거절',danger:true}))return;await ttxClose(al,'no');closeModal();ACT.alertsOpen()};
+ACT.ttxCancel=async el=>{const al=S.alerts[el.dataset.id]?{...S.alerts[el.dataset.id],id:el.dataset.id}:null;if(!al||al.status!=='wait')return;if(!await ask('보낸 교환 요청을 취소할까요?',{ok:'요청 취소',danger:true}))return;
+  await guard(()=>store.merge('alerts',al.id,{status:'cancel',doneAt:Date.now(),readBy:{[UID]:Date.now()}},{}),'요청을 취소했습니다.')};
+/* 시간표 위: 이 주 · 이 학년에 걸린 대기 중 교환 요청 */
+function ttxPendingHTML(g,wk){const me=norm(myName());const list=vals('alerts').filter(x=>x.kind==='ttx'&&x.status==='wait'&&x.rq&&x.rq.wk===wk&&(String(x.rq.g)===String(g)||String(x.rq.og)===String(g)));if(!list.length)return '';
+  return `<div class="editbar ttx-bar">${list.map(x=>{const mine=x.by===UID||norm(x.fromName)===me;const forMe=(x.to||[]).some(n=>norm(n)===me);
+    return `<div class="ttx-row"><span>🔁 <b>교환 요청 대기</b> · ${esc(roomName(x.rq.room))} → ${esc(roomName(x.rq.oroom))} <span class="small">(${esc((x.to||[])[0]||'')} 선생님 수락 대기)</span><br><small>${esc((x.body||'').split('\n').slice(1).join(' / '))}</small></span>${forMe?`<button class="btn sm" data-act="ttxOk" data-id="${esc(x.id)}">수락</button><button class="btn sm light" data-act="ttxNo" data-id="${esc(x.id)}">거절</button>`:''}${mine?`<button class="btn sm gray" data-act="ttxCancel" data-id="${esc(x.id)}">요청 취소</button>`:''}</div>`}).join('')}</div>`}
 
 ACT.slotErase=async el=>{const f=el.closest('form');const g=curGrade();const date=el.dataset.date,p=+el.dataset.p;const room=f.elements.room.value;const wk=dk(weekStart(parseD(date)));
   if(!slotAt(g,room,date,p)){closeModal();return}
@@ -4821,7 +4874,7 @@ function renderAlertBtn(){const h=$('#alertBtn');if(!h)return;if(!loggedIn()||ga
 function conflictLine(c){return `${fmtD(c.date)} ${c.period}교시 · ${c.teacher}: ${officeLabel(c.a.grade)} ${roomName(c.a.room)} / ${officeLabel(c.b.grade)} ${roomName(c.b.room)}`}
 ACT.alertsOpen=()=>{const cf=myConflicts(),al=myAlerts();
   openModal('🔔 알림',`${cf.length?`<div class="sect-lbl" style="margin-top:0;color:var(--danger)">⚠ 시간표 충돌 ${cf.length}건 (이번 주·다음 주)</div><div class="plist">${cf.map(c=>`<div class="preview-item alert-red"><span style="flex:1">${esc(conflictLine(c))}</span><button class="btn sm light" data-act="openGrade" data-g="${esc(c.a.grade)}">시간표</button></div>`).join('')}</div><p class="help" style="margin:0">같은 교담·강사가 같은 시간에 두 반 이상 배정되어 있습니다. 해당 반 담임 선생님과 교담·강사에게 함께 알림이 갑니다.</p>`:''}
-  <div class="sect-lbl" ${cf.length?'':'style="margin-top:0"'}>받은 알림</div>${al.length?`<div class="plist">${al.map(a=>{const rd=(a.readBy||{})[UID];return `<div class="preview-item ${rd?'':'alert-new'}" style="align-items:flex-start"><div style="flex:1;min-width:0"><b>${esc(a.title)}</b><div class="small muted" style="white-space:pre-wrap;margin-top:3px">${esc(a.body||'')}</div><div class="small muted">${fmtTs(a.createdAt)} · ${who(a.by)}</div></div>${rd?'<span class="chip ok">확인</span>':`<button class="btn sm" data-act="alertRead" data-id="${esc(a.id)}">확인</button>`}</div>`}).join('')}</div>`:'<p class="muted small" style="margin:0">최근 30일 동안 받은 알림이 없습니다.</p>'}`)};
+  <div class="sect-lbl" ${cf.length?'':'style="margin-top:0"'}>받은 알림</div>${al.length?`<div class="plist">${al.map(a=>{const rd=(a.readBy||{})[UID];return `<div class="preview-item ${rd?'':'alert-new'}" style="align-items:flex-start"><div style="flex:1;min-width:0"><b>${esc(a.title)}</b><div class="small muted" style="white-space:pre-wrap;margin-top:3px">${esc(a.body||'')}</div><div class="small muted">${fmtTs(a.createdAt)} · ${who(a.by)}</div></div>${a.kind==='ttx'?(a.status==='wait'?`<div class="actions" style="flex-direction:column;gap:6px"><button class="btn sm" data-act="ttxOk" data-id="${esc(a.id)}">수락</button><button class="btn sm light" data-act="ttxNo" data-id="${esc(a.id)}">거절</button></div>`:`<span class="chip ${a.status==='ok'?'ok':'gray'}">${a.status==='ok'?'수락함':a.status==='no'?'거절함':a.status==='cancel'?'취소됨':'지난 요청'}</span>`):rd?'<span class="chip ok">확인</span>':`<button class="btn sm" data-act="alertRead" data-id="${esc(a.id)}">확인</button>`}</div>`}).join('')}</div>`:'<p class="muted small" style="margin:0">최근 30일 동안 받은 알림이 없습니다.</p>'}`)};
 ACT.alertRead=el=>guard(()=>store.merge('alerts',el.dataset.id,{readBy:{[UID]:Date.now()}},{})).then(()=>{closeModal();ACT.alertsOpen()});
 function conflictBanner(){const cf=myConflicts();if(!cf.length)return '';return `<div class="conflict-banner" role="alert"><b>⚠ 시간표 충돌 ${cf.length}건</b><span>${esc(conflictLine(cf[0]))}${cf.length>1?` 외 ${cf.length-1}건`:''}</span><button class="btn sm danger" data-act="alertsOpen">자세히</button></div>`}
 
