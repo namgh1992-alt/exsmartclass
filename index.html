@@ -10822,7 +10822,7 @@ function formPosts(){return Object.entries(S.formsBoard||{}).filter(([id,v])=>v&
 function formsPage(){if(ui.formView==='consent')return cfPage();
   const posts=formPosts();const can=ME.canWrite;const q=(ui.formQ||'').trim();
   const card=p=>`<article class="fb-card"><div class="fb-ic" aria-hidden="true">${p.ic||'📄'}</div><div class="fb-body"><div class="fb-tt">${p.tag?`<span class="chip">${esc(p.tag)}</span>`:''}<b>${esc(p.title)}</b></div>${p.desc?`<p class="fb-desc">${esc(p.desc)}</p>`:''}
-    <div class="fb-acts">${p.id==='consent'?`<button type="button" class="btn sm" data-act="cfOpen">📝 열어서 고치기 · 인쇄</button>`:''}
+    <div class="fb-acts">${p.id==='consent'?`<button type="button" class="btn sm" data-act="consentOpen">📝 열어서 고치기 · 인쇄</button>`:''}
       ${p.url?`<a class="btn light sm" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">🔗 바로 열기 ↗</a>`:''}
       ${p.id==='nice'?`<span class="fb-file"><span>📕 ${esc(p.file.name)}</span><button type="button" class="link small" data-act="niceOpen">열기</button><button type="button" class="link small" data-act="niceDl">내려받기</button></span>`:''}
       ${p.upFile?`<span class="fb-file"><span>${fileIcon(p.upFile)} ${esc(p.upFile.name)} <small class="muted">${fmtSize(p.upFile.size)}</small></span><a class="link small" href="${esc(p.upFile.url)}" target="_blank" rel="noopener noreferrer">열기</a><button type="button" class="link small" data-act="fbDl" data-id="${esc(p.id)}">내려받기</button></span>`:''}
@@ -10855,7 +10855,7 @@ ACT.fbDel=async el=>{const p=formPosts().find(x=>x.id===el.dataset.id);if(!p)ret
 ACT.fbDl=async el=>{const p=formPosts().find(x=>x.id===el.dataset.id);if(!p||!p.upFile)return;try{await saveFile(p.upFile.name,await assetBlob(p.upFile.url,p.upFile.name))}catch(e){toast('파일을 내려받지 못했습니다.','warn')}};
 
 /* ---------- 동의서 편집 ---------- */
-ACT.cfOpen=()=>{ui.formView='consent';ui.cfDraft=null;render();window.scrollTo({top:0})};
+ACT.consentOpen=()=>{ui.formView='consent';ui.cfDraft=null;render();window.scrollTo({top:0})};
 ACT.cfBack=async()=>{if(ui.cfDirty&&!await ask('저장하지 않은 고친 내용이 있습니다. 나갈까요?',{ok:'나가기'}))return;ui.formView='';ui.cfDraft=null;ui.cfDirty=false;render()};
 function cfItemEd(it,i,n){return `<div class="cf-ed-it" data-i="${i}"><div class="cf-ed-h"><b class="cf-ed-no">${i+1}</b><input class="inp" value="${esc(it.name||'')}" data-cfk="name" data-i="${i}" placeholder="업무 이름 (예: 현장체험학습)" aria-label="${i+1}번 업무 이름">
     <span class="mini-tools"><button type="button" data-act="cfMove" data-i="${i}" data-n="-1" ${i===0?'disabled':''} aria-label="위로">▲</button><button type="button" data-act="cfMove" data-i="${i}" data-n="1" ${i===n-1?'disabled':''} aria-label="아래로">▼</button><button type="button" class="del" data-act="cfDelIt" data-i="${i}" aria-label="삭제">삭제</button></span></div>
