@@ -7,21 +7,27 @@
 - 화면 아래 띠의 **처음 상태로**를 누르면 처음 예시로 돌아갑니다.
 - 실제 학생·학부모 개인정보를 입력하지 마세요.
 
+## 내 컴퓨터에서 열기
+
+압축을 푼 뒤 `index.html`을 더블클릭합니다(크롬·엣지). `fonts`, `docs` 폴더는 `index.html`과 같은 폴더에 있어야 합니다.
+
 ## GitHub Pages로 올리기
 
-1. GitHub에 로그인하고 오른쪽 위 **＋ › New repository**를 누릅니다. 이름(예: `school-office-demo`)을 적고 **Public**으로 만듭니다.
-2. 새 저장소에서 **Add file › Upload files**를 누르고, 이 폴더 안의 **`index.html`, `README.md`, `fonts` 폴더**를 한꺼번에 끌어다 놓습니다. (모두 22개 파일 · 깃허브 한 번 올리기 한도 100개 안)
-3. **Commit changes**를 누릅니다.
-4. 저장소의 **Settings › Pages**에서 *Branch*를 `main` / `/(root)`로 고르고 **Save**를 누릅니다.
-5. 1~2분 뒤 `https://아이디.github.io/school-office-demo/` 주소로 열립니다. 이 주소를 선생님들께 나눠 주면 됩니다.
+1. GitHub에서 **＋ › New repository**로 새 저장소(Public)를 만듭니다.
+2. **Add file › Upload files**에 `index.html`, `fonts` 폴더, `docs` 폴더를 한꺼번에 끌어다 놓고 **Commit changes**를 누릅니다. (40개 정도 · 한 번 올리기 한도 100개 안)
+3. **Settings › Pages**에서 Branch를 `main` / `/(root)`로 고르고 **Save**를 누릅니다.
+4. 1~2분 뒤 `https://아이디.github.io/저장소이름/` 주소로 열립니다.
 
 ## 들어 있는 것
 
 | 파일 | 쓰임 |
 |---|---|
-| `index.html` | 교무실 화면 + 예시 자료 채우기 (메뉴 아이콘 · 안내서 그림 포함) |
+| `index.html` | 교무실 화면 + 예시 자료 채우기 (메뉴 아이콘 포함) |
 | `fonts/` | 글꼴 20개 |
+| `docs/` | 나이스 안내서(PDF · 그림), 조용한 교실 소음 측정기 |
 
 ## 고칠 때
 
-`index.html`만 새 파일로 다시 올리면 됩니다. 글꼴은 바뀌지 않습니다.
+보통은 `index.html`만 새 파일로 다시 올리면 됩니다.
+
+Copyright by 온투
